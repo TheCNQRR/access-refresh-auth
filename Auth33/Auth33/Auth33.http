@@ -1,0 +1,6 @@
+@Auth33_HostAddress = http://localhost:5141
+
+GET {{Auth33_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
