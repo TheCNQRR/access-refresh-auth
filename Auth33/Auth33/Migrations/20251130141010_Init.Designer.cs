@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Auth33.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251130140622_Init")]
+    [Migration("20251130141010_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -57,7 +57,7 @@ namespace Auth33.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("refresh_tokens");
+                    b.ToTable("RefreshTokens");
                 });
 
             modelBuilder.Entity("Auth33.Models.User", b =>
@@ -91,7 +91,7 @@ namespace Auth33.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("users");
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("Auth33.Models.RefreshToken", b =>
