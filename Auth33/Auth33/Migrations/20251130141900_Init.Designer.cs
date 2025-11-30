@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Auth33.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251130141010_Init")]
+    [Migration("20251130141900_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -39,10 +39,6 @@ namespace Auth33.Migrations
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
-
-                    b.Property<bool>("IsRevoked")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_revoked");
 
                     b.Property<string>("Token")
                         .IsRequired()

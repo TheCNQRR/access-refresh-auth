@@ -14,8 +14,6 @@ public class RefreshToken
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     [Column("expires_at")]
     public DateTime ExpiresAt { get; set; }
-    [Column("is_revoked")]
-    public bool IsRevoked { get; set; } = false;
     
     public User User { get; set; }
 }

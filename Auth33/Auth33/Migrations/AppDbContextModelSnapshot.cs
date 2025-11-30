@@ -37,10 +37,6 @@ namespace Auth33.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
-                    b.Property<bool>("IsRevoked")
-                        .HasColumnType("boolean")
-                        .HasColumnName("is_revoked");
-
                     b.Property<string>("Token")
                         .IsRequired()
                         .HasColumnType("text")

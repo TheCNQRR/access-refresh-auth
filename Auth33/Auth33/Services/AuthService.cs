@@ -63,14 +63,14 @@ public class AuthService(AppDbContext context) : IAuthService
     {
         var tokenEntity = await _context.RefreshTokens
             .Include(rt => rt.User)
-            .FirstOrDefaultAsync(rt => rt.Token == refreshToken && !rt.IsRevoked && DateTime.UtcNow < rt.ExpiresAt);
+            .FirstOrDefaultAsync(rt => rt.Token == refreshToken && DateTime.UtcNow < rt.ExpiresAt);
 
         if (tokenEntity == null)
         {
             return null;
         }
         
-        tokenEntity.IsRevoked = true;
+        _context.RefreshTokens.Remove(tokenEntity);
         
         var newAccessToken = GenerateAccessToken(tokenEntity.User);
         var newRefreshToken = GenerateRefreshToken();
@@ -102,7 +102,7 @@ public class AuthService(AppDbContext context) : IAuthService
             return false;
         }
         
-        tokenEntity.IsRevoked = true;
+        _context.RefreshTokens.Remove(tokenEntity);        
         await _context.SaveChangesAsync();
 
         return true;
