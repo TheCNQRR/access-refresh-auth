@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Auth33.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251130141900_Init")]
+    [Migration("20251130143130_Init")]
     partial class Init
     {
         /// <inheritdoc />

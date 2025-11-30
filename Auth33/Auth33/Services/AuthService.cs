@@ -94,8 +94,7 @@ public class AuthService(AppDbContext context) : IAuthService
     
     public async Task<bool> Logout(string refreshToken)
     {
-        var tokenEntity = await _context.RefreshTokens
-            .FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+        var tokenEntity = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == refreshToken);
 
         if (tokenEntity == null)
         {
