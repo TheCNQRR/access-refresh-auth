@@ -63,7 +63,7 @@ public class AuthService(AppDbContext context) : IAuthService
     {
         var tokenEntity = await _context.RefreshTokens
             .Include(rt => rt.User)
-            .FirstOrDefaultAsync(rt => rt.Token == refreshToken && !rt.IsRevoked && rt.ExpiresAt > DateTime.UtcNow);
+            .FirstOrDefaultAsync(rt => rt.Token == refreshToken && !rt.IsRevoked && DateTime.UtcNow < rt.ExpiresAt);
 
         if (tokenEntity == null)
         {

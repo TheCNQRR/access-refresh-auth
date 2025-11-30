@@ -54,7 +54,7 @@ namespace Auth33.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("RefreshTokens");
+                    b.ToTable("refresh_tokens");
                 });
 
             modelBuilder.Entity("Auth33.Models.User", b =>
@@ -88,7 +88,7 @@ namespace Auth33.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
-                    b.ToTable("Users");
+                    b.ToTable("users");
                 });
 
             modelBuilder.Entity("Auth33.Models.RefreshToken", b =>

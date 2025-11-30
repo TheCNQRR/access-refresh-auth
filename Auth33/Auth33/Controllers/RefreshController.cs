@@ -13,6 +13,11 @@ public class RefreshController(IAuthService authService) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Refresh([FromBody] RefreshTokensRequest request)
     {
+        if (request.RefreshToken == null)
+        {
+            return Unauthorized(null);
+        }
+        
         var response = await _authService.RefreshTokens(request.RefreshToken);
     
         if (response == null)
