@@ -2,7 +2,6 @@
 
 namespace Auth33.Models;
 
-[Table("users")]
 public class User
 {
     [Column("id")]

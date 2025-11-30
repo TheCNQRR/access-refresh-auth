@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Auth33.Models;
-[Table("refresh_tokens")]
+
 public class RefreshToken
 {
     [Column("id")]
