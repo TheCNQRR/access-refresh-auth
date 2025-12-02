@@ -2,19 +2,21 @@
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Auth33.Configuration;
 using Auth33.Data;
 using Auth33.Data.Repository;
 using Auth33.Dto;
 using Auth33.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
 namespace Auth33.Services;
 
-public class AuthService(IAuthRepository authRepository, IConfiguration configuration) : IAuthService
+public class AuthService(IAuthRepository authRepository, IOptions<JwtSettings> jwtSettings) : IAuthService
 {
     private readonly IAuthRepository _authRepository = authRepository;
-    private readonly string _secretKey = configuration["SecretKey"]!;
+    private readonly JwtSettings _jwtSettings = jwtSettings.Value;
 
     public async Task<RegisterResponse> Register(RegisterRequest request)
     {
@@ -123,7 +125,7 @@ public class AuthService(IAuthRepository authRepository, IConfiguration configur
     private string GenerateAccessToken(User user)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.UTF8.GetBytes(_secretKey);
+        var key = Encoding.UTF8.GetBytes(_jwtSettings.SecretKey);
         
         var tokenDescriptor = new SecurityTokenDescriptor
         {

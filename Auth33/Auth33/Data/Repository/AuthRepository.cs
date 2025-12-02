@@ -9,7 +9,7 @@ public class AuthRepository(AppDbContext context) : IAuthRepository
     
     public async Task AddUser(User user)
     {
-        await _context.Users.AddAsync(user);
+        _context.Users.Add(user);
         await _context.SaveChangesAsync();
     }
     
@@ -25,7 +25,7 @@ public class AuthRepository(AppDbContext context) : IAuthRepository
     
     public async Task AddRefreshToken(RefreshToken token)
     {
-        await _context.RefreshTokens.AddAsync(token);
+        _context.RefreshTokens.Add(token);
         await _context.SaveChangesAsync();
     }
 
