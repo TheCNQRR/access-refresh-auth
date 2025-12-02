@@ -1,4 +1,5 @@
 using System.Text;
+using Auth33.Configuration;
 using Auth33.Data;
 using Auth33.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -7,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+var jwtSettings = builder.Configuration.GetSection("Jwt");
 
 builder.Services.AddControllers()
     .ConfigureApiBehaviorOptions(options =>
@@ -15,14 +17,14 @@ builder.Services.AddControllers()
     });;
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.Configure<JwtSettings>(jwtSettings);
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("just-keep-your-nose-to-the-grindstone-they-say")),
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["SecretKey"]!)),
             ValidateIssuer = false,
             ValidateAudience = false,
             ValidateLifetime = true,
@@ -50,10 +52,8 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         {
             return new StatusCodeResult(409);
         }
-        else
-        {
-            return new StatusCodeResult(400);
-        }
+        
+        return new StatusCodeResult(400);
     };
 });
 builder.Services.AddScoped<IAuthService, AuthService>();

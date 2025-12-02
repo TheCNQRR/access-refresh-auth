@@ -9,5 +9,4 @@ public interface IAuthService
     public Task<RefreshResponse?> RefreshTokens(string refreshToken);
     public Task<bool> Logout(string refreshToken);
     public Task<GetUserResponse?> GetUser(Guid userId);
-    public Task<bool> CheckEmailExists(string email);
 }

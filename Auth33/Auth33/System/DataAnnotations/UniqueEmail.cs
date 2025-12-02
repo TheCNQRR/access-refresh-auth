@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Auth33.Data.Repository;
 using Auth33.Services;
 
 namespace Auth33.System.DataAnnotations;
@@ -14,14 +15,14 @@ public class UniqueEmail : ValidationAttribute
 
         var email = value.ToString();
         
-        var authService = (IAuthService)validationContext.GetService(typeof(IAuthService));
+        var authRepository = (IAuthRepository)validationContext.GetService(typeof(IAuthRepository));
         
-        if (authService == null)
+        if (authRepository == null)
         {
             return ValidationResult.Success;
         }
         
-        var emailExists = authService.CheckEmailExists(email).GetAwaiter().GetResult();
+        var emailExists = authRepository.CheckEmailExists(email).GetAwaiter().GetResult();
         
         if (emailExists)
         {

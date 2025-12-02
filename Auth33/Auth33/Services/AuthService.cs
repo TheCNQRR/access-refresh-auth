@@ -3,6 +3,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Auth33.Data;
+using Auth33.Data.Repository;
 using Auth33.Dto;
 using Auth33.Models;
 using Microsoft.EntityFrameworkCore;
@@ -10,10 +11,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Auth33.Services;
 
-public class AuthService(AppDbContext context) : IAuthService
+public class AuthService(IAuthRepository authRepository, IConfiguration configuration) : IAuthService
 {
-    private readonly AppDbContext _context = context;
-    private const string SecretKey = "just-keep-your-nose-to-the-grindstone-they-say";
+    private readonly IAuthRepository _authRepository = authRepository;
+    private readonly string _secretKey = configuration["SecretKey"]!;
 
     public async Task<RegisterResponse> Register(RegisterRequest request)
     {
@@ -23,16 +24,15 @@ public class AuthService(AppDbContext context) : IAuthService
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.Password),
             Role = request.Role
         };
-            
-        _context.Users.Add(user);
-        await _context.SaveChangesAsync();
+
+        await _authRepository.AddUser(user);
         
         return new RegisterResponse { Id = user.Id };
     }
 
     public async Task<LoginResponse?> Login(LoginRequest request)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(u => u.Email == request.Email);
+        var user = await _authRepository.FindUserByEmail(request.Email);
 
         if (user == null || !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
@@ -48,9 +48,8 @@ public class AuthService(AppDbContext context) : IAuthService
             Token = refreshToken,
             ExpiresAt = DateTime.UtcNow.AddDays(7)
         };
-        
-        _context.RefreshTokens.Add(refreshTokenEntity);
-        await _context.SaveChangesAsync();
+
+        await _authRepository.AddRefreshToken(refreshTokenEntity);
         
         return new LoginResponse 
         { 
@@ -61,16 +60,14 @@ public class AuthService(AppDbContext context) : IAuthService
     
     public async Task<RefreshResponse?> RefreshTokens(string refreshToken)
     {
-        var tokenEntity = await _context.RefreshTokens
-            .Include(rt => rt.User)
-            .FirstOrDefaultAsync(rt => rt.Token == refreshToken && DateTime.UtcNow < rt.ExpiresAt);
+        var tokenEntity = await _authRepository.GetRefreshToken(refreshToken);
 
         if (tokenEntity == null)
         {
             return null;
         }
         
-        _context.RefreshTokens.Remove(tokenEntity);
+        _authRepository.RemoveRefreshToken(tokenEntity);
         
         var newAccessToken = GenerateAccessToken(tokenEntity.User);
         var newRefreshToken = GenerateRefreshToken();
@@ -81,9 +78,8 @@ public class AuthService(AppDbContext context) : IAuthService
             Token = newRefreshToken,
             ExpiresAt = DateTime.UtcNow.AddDays(7)
         };
-        
-        _context.RefreshTokens.Add(newRefreshTokenEntity);
-        await _context.SaveChangesAsync();
+
+        await _authRepository.AddRefreshToken(newRefreshTokenEntity);
 
         return new RefreshResponse
         {
@@ -94,22 +90,21 @@ public class AuthService(AppDbContext context) : IAuthService
     
     public async Task<bool> Logout(string refreshToken)
     {
-        var tokenEntity = await _context.RefreshTokens.FirstOrDefaultAsync(rt => rt.Token == refreshToken);
+        var tokenEntity = await _authRepository.FindRefreshToken(refreshToken);
 
         if (tokenEntity == null)
         {
             return false;
         }
         
-        _context.RefreshTokens.Remove(tokenEntity);        
-        await _context.SaveChangesAsync();
+        _authRepository.RemoveRefreshToken(tokenEntity);
 
         return true;
     }
 
     public async Task<GetUserResponse?> GetUser(Guid userId)
     {
-        var user = await _context.Users.FindAsync(userId);
+        var user = await _authRepository.FindUserById(userId);
 
         if (user == null)
         {
@@ -125,15 +120,10 @@ public class AuthService(AppDbContext context) : IAuthService
         };
     }
     
-    public async Task<bool> CheckEmailExists(string email)
-    {
-        return await _context.Users.AnyAsync(u => u.Email == email);
-    }
-    
     private string GenerateAccessToken(User user)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
-        var key = Encoding.UTF8.GetBytes(SecretKey);
+        var key = Encoding.UTF8.GetBytes(_secretKey);
         
         var tokenDescriptor = new SecurityTokenDescriptor
         {
