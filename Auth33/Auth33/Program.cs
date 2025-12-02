@@ -1,6 +1,7 @@
 using System.Text;
 using Auth33.Configuration;
 using Auth33.Data;
+using Auth33.Data.Repository;
 using Auth33.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
@@ -57,6 +58,7 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
     };
 });
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 
 var app = builder.Build();
 
