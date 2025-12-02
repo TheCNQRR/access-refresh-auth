@@ -3,11 +3,9 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Auth33.Configuration;
-using Auth33.Data;
 using Auth33.Data.Repository;
 using Auth33.Dto;
 using Auth33.Models;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 
@@ -69,7 +67,7 @@ public class AuthService(IAuthRepository authRepository, IOptions<JwtSettings> j
             return null;
         }
         
-        _authRepository.RemoveRefreshToken(tokenEntity);
+        await _authRepository.RemoveRefreshToken(tokenEntity);
         
         var newAccessToken = GenerateAccessToken(tokenEntity.User);
         var newRefreshToken = GenerateRefreshToken();
@@ -99,7 +97,7 @@ public class AuthService(IAuthRepository authRepository, IOptions<JwtSettings> j
             return false;
         }
         
-        _authRepository.RemoveRefreshToken(tokenEntity);
+        await _authRepository.RemoveRefreshToken(tokenEntity);
 
         return true;
     }
