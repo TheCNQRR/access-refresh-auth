@@ -9,7 +9,7 @@ public interface IAuthRepository
     public Task<User?> FindUserById(Guid userId);
     public Task AddRefreshToken(RefreshToken token);
     public Task<RefreshToken?> GetRefreshToken(string refreshToken);
-    public void RemoveRefreshToken(RefreshToken refreshToken);
+    public Task RemoveRefreshToken(RefreshToken refreshToken);
     public Task<RefreshToken?> FindRefreshToken(string refreshToken);
     public Task<bool> CheckEmailExists(string email);
 }

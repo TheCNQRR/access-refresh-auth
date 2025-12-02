@@ -10,6 +10,7 @@ public class AuthRepository(AppDbContext context) : IAuthRepository
     public async Task AddUser(User user)
     {
         await _context.Users.AddAsync(user);
+        await _context.SaveChangesAsync();
     }
     
     public async Task<User?> FindUserByEmail(string email)
@@ -25,6 +26,7 @@ public class AuthRepository(AppDbContext context) : IAuthRepository
     public async Task AddRefreshToken(RefreshToken token)
     {
         await _context.RefreshTokens.AddAsync(token);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<RefreshToken?> GetRefreshToken(string refreshToken)
@@ -34,9 +36,10 @@ public class AuthRepository(AppDbContext context) : IAuthRepository
             .FirstOrDefaultAsync(rt => rt.Token == refreshToken && DateTime.UtcNow < rt.ExpiresAt);
     }
 
-    public void RemoveRefreshToken(RefreshToken refreshToken)
+    public async Task RemoveRefreshToken(RefreshToken refreshToken)
     {
         _context.RefreshTokens.Remove(refreshToken);
+        await _context.SaveChangesAsync();
     }
 
     public async Task<RefreshToken?> FindRefreshToken(string refreshToken)
